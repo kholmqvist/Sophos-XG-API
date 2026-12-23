@@ -1,57 +1,78 @@
-# Sophos XG Firewall - Adding a Blackhole Route via API
+# Sophos Firewall - Adding a Blackhole Route via API
 
-## XML API (v18+)
+## Configuration REST API (v23+, OpenAPI 3.0)
 
-Endpoint: `/webconsole/APIController`
+Base URL: `https://<firewall-hostname>:4444/api/firewall-config/v1`
 
-```xml
-<Set operation="add">
-  <StaticRoute>
-    <Name>blackhole-test</Name>
-    <DestinationNetwork>
-      <NetworkType>Network</NetworkType>
-      <Network>10.10.10.0/24</Network>
-    </DestinationNetwork>
-    <Gateway type="blackhole"></Gateway>
-    <Interface></Interface>
-    <AdminStatus>Enable</AdminStatus>
-  </StaticRoute>
-</Set>
-```
+Endpoint: `POST /routing/static-unicast-routes/ipv4`
 
-### cURL Example
-
-```bash
-curl -k -X POST "https://<firewall-ip>:4444/webconsole/APIController" \
-  -H "Content-Type: application/xml" \
-  -H "Authorization: <api-key>" \
-  -d @add_blackhole_route.xml
-```
-
-## REST API (v19+)
-
-Endpoint: `POST /api/v2/static_route`
+Authentication: Bearer token generated under **Administration > API access** in the firewall web admin console.
 
 ```json
 {
-  "name": "blackhole-route",
-  "destination_network": "10.10.10.0/24",
-  "gateway_type": "blackhole",
-  "admin_status": "enable"
+  "name": "b-10.10.10.0-24",
+  "destinationAddressIpv4": "10.10.10.0",
+  "cidr": 24,
+  "interface": {
+    "name": "Blackhole"
+  },
+  "metric": 0,
+  "administrativeDistance": 1,
+  "description": "Blackhole 2026-12-23"
 }
 ```
 
 ### cURL Example
 
 ```bash
-curl -k -X POST "https://<firewall-ip>:4444/api/v2/static_route" \
+curl -k -X POST "https://<firewall-hostname>:4444/api/firewall-config/v1/routing/static-unicast-routes/ipv4" \
   -H "Authorization: Bearer <api-key>" \
   -H "Content-Type: application/json" \
-  -d @add_blackhole_route.json
+  -H "Accept: application/json" \
+  -d '{
+    "name": "b-10.10.10.0-24",
+    "destinationAddressIpv4": "10.10.10.0",
+    "cidr": 24,
+    "interface": { "name": "Blackhole" },
+    "metric": 0,
+    "administrativeDistance": 1,
+    "description": "Blackhole 2026-12-23"
+  }'
 ```
 
-## Notes
+### Schema & Response Notes
 
-- The exact API structure may vary depending on firmware version (v18, v18.5, v19, v20).
-- Refer to your version's [Sophos XG API documentation](https://docs.sophos.com/nsg/sophos-firewall/20.0/API/index.html) for the latest schema.
-- If "blackhole" isn't visible as a gateway type in the API docs, create a blackhole route in the UI first, then query it via the API to see how it's represented.
+- `name`: Required, 1–20 characters (`sfos-object-name` — no commas, semicolons, non-printable chars, leading/trailing spaces, or UUIDs). Using `b-<ip>-<cidr>` stays within 20 characters even for `255.255.255.255/32` (`b-255.255.255.255-32`).
+- `cidr`: Integer `0`–`32` (no dotted subnet mask conversion needed).
+- `interface.name`: Set to `"Blackhole"` for IPv4 blackhole routes.
+- `description`: Optional string, max 255 characters.
+- Status codes:
+  - `201` — Route created.
+  - `400` — Invalid request (`{ "error": "badRequest", "message": "..." }`).
+  - `401` / `403` — Authentication / authorization failure.
+  - `409` — Conflict / route already exists (`{ "error": "resourceConflict", "message": "..." }`).
+  - `500` — Internal server error.
+
+## Legacy XML API (v18–v22)
+
+Endpoint: `POST /webconsole/APIController`
+
+```xml
+<Set operation="add">
+  <UnicastRoute>
+    <IPFamily>IPv4</IPFamily>
+    <DestinationIP>10.10.10.0</DestinationIP>
+    <Netmask>255.255.255.0</Netmask>
+    <Interface>Blackhole</Interface>
+    <Blackhole>Enable</Blackhole>
+    <Distance>0</Distance>
+    <AdministrativeDistance>1</AdministrativeDistance>
+    <Status>ON</Status>
+    <Description>Blackhole</Description>
+  </UnicastRoute>
+</Set>
+```
+
+## References
+
+- [Sophos Firewall Configuration REST API documentation](https://docs.sophos.com/nsg/sophos-firewall/rest-api/index.html)
