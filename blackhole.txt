@@ -3,8 +3,10 @@
 # Run with: OP_BIOMETRIC_UNLOCK_ENABLED=true op run --env-file=.env -- ./blackhole.sh
 
 3.87.215.58/32  # ThreatHive
+31.77.104.0/24  # Packet Loss LTD (AS202831)
 45.3.0.0/16  # Start Communications (AS40788)
 45.88.186.227/32  # FireHOL
+48.102.204.0/24  # PLAY2GO - FZCO (AS219337)
 65.111.0.0/16  # 3xK Tech GmbH (AS200373)
 66.132.148.0/24  # Censys, Inc. (AS398324) - scanner
 66.132.153.0/24  # Censys, Inc. (AS398324) - scanner
@@ -27,6 +29,7 @@
 104.207.0.0/16  # Winnebago Cooperative Telecom (AS46892)
 104.243.250.0/24  # Contrust Solutions S.R.L. (AS201813)
 109.160.40.0/24  # Contrust Solutions S.R.L. (AS201813)
+150.241.69.0/24  # Packet Loss LTD (AS202831)
 162.142.125.0/24  # Censys, Inc. (AS398324) - scanner
 167.94.138.0/24  # Censys, Inc. (AS398324) - scanner
 167.248.133.0/24  # Censys, Inc. (AS398324) - scanner
