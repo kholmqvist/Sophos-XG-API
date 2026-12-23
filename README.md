@@ -35,10 +35,10 @@ The `.env` file contains 1Password secret references (not actual secrets). Each 
 ```bash
 # Per-firewall credentials (Sophos Firewall v23 REST API)
 SOPHOS_FREJA_HOST=op://VaultName/FIREWALL_FREJA/hostname
-SOPHOS_FREJA_API_KEY=op://VaultName/FIREWALL_FREJA/credential
+SOPHOS_FREJA_API_TOKEN=op://VaultName/FIREWALL_FREJA/credential
 
 SOPHOS_ODENSE_HOST=op://VaultName/FIREWALL_ODENSE/hostname
-SOPHOS_ODENSE_API_KEY=op://VaultName/FIREWALL_ODENSE/credential
+SOPHOS_ODENSE_API_TOKEN=op://VaultName/FIREWALL_ODENSE/credential
 
 # Optional overrides
 # SOPHOS_API_PORT=4444
@@ -74,7 +74,7 @@ Adds IPv4 blackhole static unicast routes to all configured firewalls via `POST 
 - Lines starting with `#` are treated as comments
 - Inline comments are appended to the route `description` (truncated to 255 characters)
 - Single IPs are automatically treated as `/32`
-- Route names are generated deterministically as `b-<ip>-<cidr>` (always within the v23 20-character `sfos-object-name` limit)
+- Route names are generated deterministically as `b-<ip_with_underscores>-<cidr>` (e.g. `b-10_10_10_0-24`, using only `[A-Za-z0-9_-]` and within the v23 20-character limit)
 
 **2. Run the script with 1Password:**
 
@@ -103,13 +103,13 @@ BLACKHOLE_FILE=/path/to/routes.txt op run --env-file=.env -- ./blackhole.sh
 
 --- Processing blackhole.txt ---
 
-Route: 10.10.10.0/24 (name: b-10.10.10.0-24) [Blackhole Suspicious network 2026-12-23]
-  [OK] FREJA - 10.10.10.0/24 (b-10.10.10.0-24)
+Route: 10.10.10.0/24 (name: b-10_10_10_0-24) [Blackhole Suspicious network 2026-12-23]
+  [OK] FREJA - 10.10.10.0/24 (b-10_10_10_0-24)
   [EXISTS] ODENSE - 10.10.10.0/24 (resourceConflict: Conflicts with an existing parameter.)
-  [OK] INDIA - 10.10.10.0/24 (b-10.10.10.0-24)
-  [OK] THAILAND - 10.10.10.0/24 (b-10.10.10.0-24)
-  [OK] ENGLAND - 10.10.10.0/24 (b-10.10.10.0-24)
-  [OK] USA - 10.10.10.0/24 (b-10.10.10.0-24)
+  [OK] INDIA - 10.10.10.0/24 (b-10_10_10_0-24)
+  [OK] THAILAND - 10.10.10.0/24 (b-10_10_10_0-24)
+  [OK] ENGLAND - 10.10.10.0/24 (b-10_10_10_0-24)
+  [OK] USA - 10.10.10.0/24 (b-10_10_10_0-24)
 
 === Done ===
 ```

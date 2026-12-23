@@ -10,7 +10,7 @@ Authentication: Bearer token generated under **Administration > API access** in 
 
 ```json
 {
-  "name": "b-10.10.10.0-24",
+  "name": "b-10_10_10_0-24",
   "destinationAddressIpv4": "10.10.10.0",
   "cidr": 24,
   "interface": {
@@ -30,7 +30,7 @@ curl -k -X POST "https://<firewall-hostname>:4444/api/firewall-config/v1/routing
   -H "Content-Type: application/json" \
   -H "Accept: application/json" \
   -d '{
-    "name": "b-10.10.10.0-24",
+    "name": "b-10_10_10_0-24",
     "destinationAddressIpv4": "10.10.10.0",
     "cidr": 24,
     "interface": { "name": "Blackhole" },
@@ -42,7 +42,7 @@ curl -k -X POST "https://<firewall-hostname>:4444/api/firewall-config/v1/routing
 
 ### Schema & Response Notes
 
-- `name`: Required, 1–20 characters (`sfos-object-name` — no commas, semicolons, non-printable chars, leading/trailing spaces, or UUIDs). Using `b-<ip>-<cidr>` stays within 20 characters even for `255.255.255.255/32` (`b-255.255.255.255-32`).
+- `name`: Required, 1–20 characters containing only letters, digits, underscore (`_`), and hyphen (`-`) with no leading/trailing spaces. Using `b-<ip_with_underscores>-<cidr>` stays within 20 characters even for `255.255.255.255/32` (`b-255_255_255_255-32`).
 - `cidr`: Integer `0`–`32` (no dotted subnet mask conversion needed).
 - `interface.name`: Set to `"Blackhole"` for IPv4 blackhole routes.
 - `description`: Optional string, max 255 characters.

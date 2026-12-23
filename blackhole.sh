@@ -19,9 +19,9 @@ while [[ $# -gt 0 ]]; do
             echo "Usage: op run --env-file=.env -- ./blackhole.sh [--dry-run] [file ...]"
             echo ""
             echo "Environment variables:"
-            echo "  SOPHOS_<FW>_HOST      Firewall hostname or IP"
-            echo "  SOPHOS_<FW>_API_KEY   Bearer API key (Administration > API access)"
-            echo "  SOPHOS_<FW>_PORT      Optional per-firewall port (default: SOPHOS_API_PORT or 4444)"
+            echo "  SOPHOS_<FW>_HOST       Firewall hostname or IP"
+            echo "  SOPHOS_<FW>_API_TOKEN  Bearer API token (Administration > API access; also accepts SOPHOS_<FW>_API_KEY)"
+            echo "  SOPHOS_<FW>_PORT       Optional per-firewall port (default: SOPHOS_API_PORT or 4444)"
             echo "  SOPHOS_API_PORT       Optional default API port (default: 4444)"
             echo "  SOPHOS_API_INSECURE   Set to 'false' to enforce TLS cert verification (default: true)"
             echo "  BLACKHOLE_FILE        Optional single input file override"
@@ -153,11 +153,12 @@ add_blackhole_route() {
     local payload="$5"
 
     local host_var="SOPHOS_${fw_name}_HOST"
+    local token_var="SOPHOS_${fw_name}_API_TOKEN"
     local key_var="SOPHOS_${fw_name}_API_KEY"
     local port_var="SOPHOS_${fw_name}_PORT"
 
     local host="${!host_var:-}"
-    local api_key="${!key_var:-}"
+    local api_key="${!token_var:-${!key_var:-}}"
     local port="${!port_var:-${DEFAULT_API_PORT}}"
 
     if [[ -z "${host}" || -z "${api_key}" ]]; then
@@ -273,8 +274,9 @@ for BLACKHOLE_FILE in "${BLACKHOLE_FILES[@]}"; do
         # Normalize CIDR integer (strip any leading zeros)
         cidr=$((10#${cidr}))
 
-        # Deterministic sfos-object-name <= 20 chars (max: b-255.255.255.255-32 = 20 chars)
-        route_name="b-${dest_ip}-${cidr}"
+        # Deterministic route name <= 20 chars using only [A-Za-z0-9_-]
+        # (max: b-255_255_255_255-32 = 20 chars)
+        route_name="b-${dest_ip//./_}-${cidr}"
 
         # Build description (maxLength 255 per OpenAPI spec)
         if [[ -n "${comment}" ]]; then
